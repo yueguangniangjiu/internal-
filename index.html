@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接力棒 - 高校实习互助平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #4F46E5; --primary-light: #818CF8; --primary-dark: #3730A3;
+            --secondary: #F59E0B; --success: #10B981; --danger: #EF4444;
+            --school: #7C3AED; --school-light: #A78BFA; --school-bg: #EDE9FE;
+            --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB; --gray-400: #9CA3AF; --gray-500: #6B7280;
+            --gray-600: #4B5563; --gray-700: #374151; --gray-800: #1F2937; --gray-900: #111827;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--gray-50); color: var(--gray-800); line-height: 1.6;
+        }
+
+        /* ===== LANDING ===== */
+        .landing-page { min-height: 100vh; }
+        .landing-nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--gray-200); padding: 0 24px; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); }
+        .logo-icon {
+            width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;
+        }
+        .nav-links { display: flex; gap: 32px; }
+        .nav-links a { text-decoration: none; color: var(--gray-600); font-size: 14px; font-weight: 500; }
+        .nav-links a:hover { color: var(--primary); }
+
+        .hero {
+            padding: 140px 24px 80px; text-align: center;
+            background: linear-gradient(180deg, #EDE9FE 0%, #EEF2FF 50%, #F9FAFB 100%);
+            position: relative; overflow: hidden;
+        }
+        .hero-content { position: relative; max-width: 800px; margin: 0 auto; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px;
+            background: white; border: 1px solid var(--gray-200); border-radius: 100px;
+            font-size: 13px; color: var(--gray-600); margin-bottom: 24px; box-shadow: var(--shadow);
+        }
+        .hero-badge .dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+        .hero h1 { font-size: 52px; font-weight: 800; line-height: 1.15; color: var(--gray-900); margin-bottom: 20px; }
+        .hero h1 .hl {
+            background: linear-gradient(135deg, var(--school), var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero p { font-size: 18px; color: var(--gray-500); max-width: 600px; margin: 0 auto 28px; line-height: 1.7; }
+
+        .school-pick { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+        .school-pick label { font-size: 15px; font-weight: 600; color: var(--gray-700); }
+        .school-sel {
+            padding: 12px 40px 12px 20px; border: 2px solid var(--school); border-radius: 12px;
+            font-size: 16px; font-weight: 600; color: var(--school); background: var(--school-bg);
+            cursor: pointer; outline: none; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237C3AED' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center;
+        }
+
+        .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .hero-stats { display: flex; gap: 48px; justify-content: center; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--gray-200); flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 32px; font-weight: 800; color: var(--gray-900); }
+        .stat-lbl { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; text-decoration: none; white-space: nowrap;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-secondary { background: white; color: var(--gray-700); border: 1px solid var(--gray-300); }
+        .btn-secondary:hover { background: var(--gray-50); }
+        .btn-ghost { background: transparent; color: var(--gray-600); padding: 8px 16px; }
+        .btn-ghost:hover { background: var(--gray-100); }
+        .btn-school { background: var(--school); color: white; }
+        .btn-school:hover { background: #6D28D9; transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 8px; }
+        .btn-lg { padding: 14px 32px; font-size: 16px; }
+
+        /* Features */
+        .section { padding: 80px 24px; max-width: 1200px; margin: 0 auto; }
+        .section-hd { text-align: center; margin-bottom: 48px; }
+        .section-hd h2 { font-size: 32px; font-weight: 800; color: var(--gray-900); margin-bottom: 10px; }
+        .section-hd p { font-size: 16px; color: var(--gray-500); }
+
+        .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+        .feat-card {
+            background: white; border-radius: var(--radius); padding: 28px 24px;
+            border: 1px solid var(--gray-200); transition: all 0.3s; cursor: pointer;
+        }
+        .feat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--primary-light); }
+        .feat-icon { font-size: 32px; margin-bottom: 16px; }
+        .feat-card h3 { font-size: 17px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+        .feat-card p { font-size: 13px; color: var(--gray-500); line-height: 1.6; }
+
+        /* School Advantage */
+        .adv-section { padding: 80px 24px; background: linear-gradient(135deg, #EDE9FE 0%, #EEF2FF 100%); }
+        .adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+        .adv-card {
+            background: white; border-radius: var(--radius); padding: 24px; text-align: center;
+            border: 1px solid rgba(124,58,237,0.1);
+        }
+        .adv-card .ai { font-size: 32px; margin-bottom: 12px; }
+        .adv-card h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+        .adv-card p { font-size: 13px; color: var(--gray-500); line-height: 1.5; }
+
+        .footer { padding: 40px 24px; background: var(--gray-900); color: var(--gray-400); text-align: center; font-size: 14px; }
+
+        /* ===== APP ===== */
+        .app { display: none; min-height: 100vh; }
+        .app.active { display: flex; }
+
+        .sidebar {
+            width: 250px; background: white; border-right: 1px solid var(--gray-200);
+            height: 100vh; position: fixed; left: 0; top: 0; display: flex; flex-direction: column; z-index: 100;
+        }
+        .sb-header { padding: 16px; border-bottom: 1px solid var(--gray-100); }
+        .sb-logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+        .sb-school {
+            padding: 10px 12px; background: var(--school-bg); border-radius: 10px;
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+            border: 1px solid rgba(124,58,237,0.15); transition: all 0.15s;
+        }
+        .sb-school:hover { border-color: var(--school); }
+        .sb-school-name { font-size: 13px; font-weight: 600; color: var(--school); flex: 1; }
+        .sb-school-sw { font-size: 11px; color: var(--school-light); }
+
+        .sb-nav { flex: 1; padding: 8px; overflow-y: auto; }
+        .sb-label { font-size: 11px; font-weight: 600; color: var(--gray-400); padding: 14px 12px 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+        .sb-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+            cursor: pointer; font-size: 14px; color: var(--gray-600); font-weight: 500; margin-bottom: 2px; transition: all 0.15s;
+        }
+        .sb-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .sb-item.active { background: #EEF2FF; color: var(--primary); }
+        .sb-item .icon { width: 20px; text-align: center; }
+        .sb-badge { margin-left: auto; background: var(--danger); color: white; font-size: 11px; padding: 1px 7px; border-radius: 100px; font-weight: 600; }
+
+        .sb-footer { padding: 12px; border-top: 1px solid var(--gray-100); }
+        .sb-user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; }
+        .sb-user:hover { background: var(--gray-100); }
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 14px; flex-shrink: 0;
+        }
+        .sb-uname { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+        .sb-uschool { font-size: 12px; color: var(--gray-400); }
+
+        .main { margin-left: 250px; flex: 1; min-height: 100vh; }
+        .topbar {
+            height: 60px; background: white; border-bottom: 1px solid var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar-title { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .search-box {
+            display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+            background: var(--gray-100); border-radius: 8px; border: 1px solid transparent; transition: all 0.2s;
+        }
+        .search-box:focus-within { background: white; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        .search-box input { border: none; background: none; outline: none; font-size: 13px; width: 180px; color: var(--gray-700); }
+        .icon-btn {
+            width: 36px; height: 36px; border-radius: 8px; border: none; background: transparent;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--gray-500); position: relative;
+        }
+        .icon-btn:hover { background: var(--gray-100); }
+        .badge-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid white; }
+
+        .page-ct { padding: 28px; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* School Banner */
+        .sch-banner {
+            background: linear-gradient(135deg, var(--school), var(--primary));
+            border-radius: var(--radius); padding: 20px 24px; margin-bottom: 24px;
+            display: flex; align-items: center; justify-content: space-between; color: white; flex-wrap: wrap; gap: 16px;
+        }
+        .sch-banner-left { display: flex; align-items: center; gap: 14px; }
+        .sch-banner-left .bi { font-size: 28px; }
+        .sch-banner h3 { font-size: 17px; font-weight: 700; }
+        .sch-banner p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+        .sch-banner-stats { display: flex; gap: 20px; }
+        .sbs { text-align: center; }
+        .sbs-n { font-size: 20px; font-weight: 800; }
+        .sbs-l { font-size: 11px; opacity: 0.8; }
+
+        /* Scope Toggle */
+        .scope-toggle { display: inline-flex; background: var(--gray-100); border-radius: 10px; padding: 3px; }
+        .scope-btn {
+            padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+            cursor: pointer; border: none; background: transparent; color: var(--gray-500); transition: all 0.15s;
+        }
+        .scope-btn.active { background: white; color: var(--school); box-shadow: var(--shadow); }
+
+        /* Same School Badge */
+        .ss-badge {
+            display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px;
+            background: var(--school-bg); color: var(--school); border-radius: 6px; font-size: 11px; font-weight: 600;
+        }
+
+        /* Filters */
+        .filters { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .ftag {
+            padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 500;
+            border: 1px solid var(--gray-300); background: white; color: var(--gray-600); cursor: pointer; transition: all 0.15s;
+        }
+        .ftag:hover, .ftag.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .fsel {
+            padding: 8px 12px; border: 1px solid var(--gray-300); border-radius: 8px;
+            font-size: 13px; color: var(--gray-600); background: white; cursor: pointer; outline: none;
+        }
+
+        /* Job Cards */
+        .job-list { display: flex; flex-direction: column; gap: 16px; }
+        .job-card {
+            background: white; border-radius: var(--radius); padding: 20px;
+            border: 1px solid var(--gray-200); transition: all 0.2s; cursor: pointer;
+        }
+        .job-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+        .job-card.same-school { border-left: 3px solid var(--school); }
+        .jc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .jc-title { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+        .jc-match { padding: 3px 10px; border-radius: 100px; font-size: 12px; font-weight: 600; background: #D1FAE5; color: #065F46; }
+        .jc-company { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .jc-logo { width: 36px; height: 36px; border-radius: 8px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .jc-cname { font-size: 14px; font-weight: 600; color: var(--gray-700); }
+        .jc-cdept { font-size: 12px; color: var(--gray-400); }
+        .jc-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+        .tag { padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--gray-100); color: var(--gray-600); }
+        .tag-p { background: #EEF2FF; color: var(--primary); }
+        .tag-w { background: #FEF3C7; color: #92400E; }
+        .tag-s { background: #D1FAE5; color: #065F46; }
+        .tag-sch { background: var(--school-bg); color: var(--school); }
+        .jc-meta { display: flex; gap: 16px; font-size: 12px; color: var(--gray-400); flex-wrap: wrap; }
+        .jc-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray-100); }
+        .pub { display: flex; align-items: center; gap: 8px; }
+        .pub-av {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;
+        }
+        .pub-name { font-size: 12px; font-weight: 600; color: var(--gray-700); }
+        .pub-sub { font-size: 11px; color: var(--gray-400); }
+        .verified { font-size: 11px; color: var(--success); font-weight: 600; }
+
+        /* Referral */
+        .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+        .ref-card {
+            background: white; border-radius: var(--radius); padding: 20px;
+            border: 1px solid var(--gray-200); transition: all 0.2s;
+        }
+        .ref-card:hover { box-shadow: var(--shadow-md); }
+        .ref-card.same-school { border-left: 3px solid var(--school); }
+        .ref-top { display: flex; gap: 12px; margin-bottom: 14px; }
+        .ref-av { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+        .ref-name { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+        .ref-label { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+        .ref-stats { display: flex; gap: 12px; margin-bottom: 14px; }
+        .ref-stat { text-align: center; flex: 1; padding: 8px; background: var(--gray-50); border-radius: 8px; }
+        .ref-stat-n { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+        .ref-stat-l { font-size: 11px; color: var(--gray-400); }
+        .ref-pos { margin-bottom: 14px; }
+        .ref-pos-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+        .ref-pos-item:last-child { border-bottom: none; }
+
+        /* Community */
+        .comm-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+        .post-composer {
+            background: white; border-radius: var(--radius); padding: 16px;
+            border: 1px solid var(--gray-200); margin-bottom: 16px;
+        }
+        .comp-top { display: flex; gap: 10px; align-items: center; }
+        .comp-input {
+            flex: 1; padding: 10px 16px; background: var(--gray-100); border: none;
+            border-radius: 100px; font-size: 14px; color: var(--gray-500); cursor: pointer;
+        }
+        .comp-input:hover { background: var(--gray-200); }
+        .comp-acts { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gray-100); }
+        .comp-act { padding: 6px 12px; border-radius: 8px; font-size: 13px; color: var(--gray-500); cursor: pointer; }
+        .comp-act:hover { background: var(--gray-100); }
+
+        .post-card {
+            background: white; border-radius: var(--radius); border: 1px solid var(--gray-200); margin-bottom: 16px; overflow: hidden;
+        }
+        .post-card.same-school { border-left: 3px solid var(--school); }
+        .pc-head { padding: 14px 18px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+        .pc-author { display: flex; gap: 10px; align-items: center; }
+        .pc-av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 13px; }
+        .pc-aname { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+        .pc-ameta { font-size: 12px; color: var(--gray-400); }
+        .pc-body { padding: 10px 18px; }
+        .pc-body h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+        .pc-body p { font-size: 14px; color: var(--gray-600); line-height: 1.7; }
+        .pc-img { width: 100%; height: 180px; background: linear-gradient(135deg, var(--gray-100), var(--gray-200)); display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 36px; margin: 6px 0; border-radius: 8px; }
+        .pc-acts { padding: 10px 18px; display: flex; gap: 20px; border-top: 1px solid var(--gray-100); }
+        .pc-act { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--gray-500); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+        .pc-act:hover { background: var(--gray-100); }
+        .pc-act.liked { color: var(--danger); }
+
+        .widget { background: white; border-radius: var(--radius); border: 1px solid var(--gray-200); padding: 16px; margin-bottom: 16px; }
+        .widget-title { font-size: 14px; font-weight: 700; color: var(--gray-900); margin-bottom: 12px; }
+        .trend-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--gray-100); cursor: pointer; }
+        .trend-item:last-child { border-bottom: none; }
+        .trend-rank { width: 22px; height: 22px; border-radius: 6px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--gray-500); flex-shrink: 0; }
+        .trend-item:nth-child(-n+3) .trend-rank { background: var(--school); color: white; }
+        .trend-title { font-size: 13px; color: var(--gray-700); line-height: 1.4; }
+        .trend-meta { font-size: 11px; color: var(--gray-400); }
+
+        /* Profile */
+        .prof-header { background: white; border-radius: var(--radius); border: 1px solid var(--gray-200); overflow: hidden; margin-bottom: 24px; }
+        .prof-cover { height: 100px; background: linear-gradient(135deg, var(--school), var(--primary), var(--primary-light)); }
+        .prof-main { padding: 0 24px 20px; display: flex; gap: 16px; align-items: flex-end; margin-top: -36px; flex-wrap: wrap; }
+        .prof-av {
+            width: 72px; height: 72px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex; align-items: center; justify-content: center; color: white;
+            font-weight: 800; font-size: 26px; border: 4px solid white; flex-shrink: 0;
+        }
+        .prof-info { flex: 1; padding-top: 40px; }
+        .prof-name { font-size: 20px; font-weight: 800; color: var(--gray-900); }
+        .prof-bio { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+        .prof-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .prof-acts { display: flex; gap: 8px; padding-top: 40px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        .stat-card { background: white; border-radius: var(--radius); padding: 18px; border: 1px solid var(--gray-200); text-align: center; }
+        .sc-icon { font-size: 24px; margin-bottom: 8px; }
+        .sc-val { font-size: 26px; font-weight: 800; color: var(--gray-900); }
+        .sc-lbl { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+        .p-section { background: white; border-radius: var(--radius); border: 1px solid var(--gray-200); margin-bottom: 20px; }
+        .p-section-hd { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; }
+        .p-section-hd h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+        .p-section-bd { padding: 20px; }
+
+        .credit-circle {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: conic-gradient(var(--school) 0deg, var(--primary) 280deg, var(--gray-200) 280deg);
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+        }
+        .credit-inner { width: 115px; height: 115px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .credit-num { font-size: 36px; font-weight: 800; color: var(--gray-900); line-height: 1; }
+        .credit-lbl { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+        .credit-level { display: inline-flex; padding: 4px 14px; background: #D1FAE5; color: #065F46; border-radius: 100px; font-size: 13px; font-weight: 600; }
+
+        .tl-item { display: flex; gap: 14px; padding-bottom: 20px; }
+        .tl-item:last-child { padding-bottom: 0; }
+        .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex-shrink: 0; margin-top: 5px; }
+        .tl-title { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+        .tl-desc { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+        .tl-time { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+        .resume-card {
+            display: flex; align-items: center; gap: 14px; padding: 14px;
+            border: 1px solid var(--gray-200); border-radius: 10px; margin-bottom: 10px;
+        }
+        .resume-card:hover { border-color: var(--primary-light); box-shadow: var(--shadow); }
+        .res-icon { width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .res-name { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+        .res-meta { font-size: 12px; color: var(--gray-400); }
+
+        /* Tabs */
+        .tabs { display: flex; border-bottom: 2px solid var(--gray-200); margin-bottom: 20px; }
+        .tab {
+            padding: 10px 18px; font-size: 14px; font-weight: 600; color: var(--gray-500);
+            cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s;
+        }
+        .tab:hover { color: var(--gray-700); }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-ct { display: none; }
+        .tab-ct.active { display: block; }
+
+        /* Progress */
+        .prog-step { display: flex; gap: 14px; padding-bottom: 20px; }
+        .prog-step:last-child { padding-bottom: 0; }
+        .prog-dot {
+            width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--gray-300);
+            display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+            color: var(--gray-400); background: white; flex-shrink: 0;
+        }
+        .prog-step.done .prog-dot { background: var(--success); border-color: var(--success); color: white; }
+        .prog-step.current .prog-dot { background: var(--primary); border-color: var(--primary); color: white; animation: pulse 2s infinite; }
+        .prog-h { font-size: 13px; font-weight: 600; color: var(--gray-800); padding-top: 3px; }
+        .prog-p { font-size: 12px; color: var(--gray-400); }
+
+        /* Modal */
+        .modal-bg {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 1000; display: none;
+            align-items: center; justify-content: center; padding: 24px;
+        }
+        .modal-bg.active { display: flex; animation: fadeIn 0.2s; }
+        .modal {
+            background: white; border-radius: 16px; width: 100%; max-width: 600px;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-hd { padding: 20px 20px 0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-hd h2 { font-size: 18px; font-weight: 700; }
+        .modal-close {
+            width: 30px; height: 30px; border-radius: 8px; border: none; background: var(--gray-100);
+            cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--gray-500);
+        }
+        .modal-close:hover { background: var(--gray-200); }
+        .modal-bd { padding: 20px; }
+        .modal-ft { padding: 12px 20px 20px; display: flex; gap: 10px; justify-content: flex-end; }
+
+        .fg { margin-bottom: 16px; }
+        .fl { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 5px; }
+        .fl .req { color: var(--danger); }
+        .fi, .fta, .fse {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--gray-300); border-radius: 8px;
+            font-size: 14px; color: var(--gray-700); background: white; outline: none; font-family: inherit;
+        }
+        .fi:focus, .fta:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+        .fta { resize: vertical; min-height: 80px; }
+        .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        /* Match */
+        .match-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            border: 1px solid var(--gray-200); border-radius: 10px; margin-bottom: 10px;
+        }
+        .match-item.same-school-match { border-left: 3px solid var(--school); background: rgba(124,58,237,0.02); }
+        .match-info { flex: 1; }
+        .match-name { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+        .match-desc { font-size: 12px; color: var(--gray-400); }
+        .match-score { font-size: 20px; font-weight: 800; color: var(--primary); }
+        .match-score small { font-size: 12px; color: var(--gray-400); font-weight: 500; }
+        .prog-bar { height: 5px; background: var(--gray-200); border-radius: 100px; overflow: hidden; margin-top: 6px; }
+        .prog-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--school), var(--primary)); }
+
+        /* Notification Panel */
+        .notif-panel {
+            position: fixed; top: 0; right: -380px; width: 380px; height: 100vh;
+            background: white; box-shadow: -4px 0 20px rgba(0,0,0,0.1); z-index: 200;
+            transition: right 0.3s ease; display: flex; flex-direction: column;
+        }
+        .notif-panel.open { right: 0; }
+        .notif-hd { padding: 16px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+        .notif-hd h3 { font-size: 16px; font-weight: 700; }
+        .notif-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .notif-item { display: flex; gap: 10px; padding: 12px; border-radius: 10px; cursor: pointer; margin-bottom: 4px; }
+        .notif-item:hover { background: var(--gray-50); }
+        .notif-item.unread { background: var(--school-bg); }
+        .notif-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .notif-title { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+        .notif-desc { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+        .notif-time { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+        /* Toast */
+        .toast-box { position: fixed; top: 80px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+        .toast {
+            padding: 12px 18px; background: white; border-radius: 10px; box-shadow: var(--shadow-lg);
+            display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--gray-800);
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s forwards; border-left: 4px solid var(--success);
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { opacity: 1; } to { opacity: 0; } }
+
+        @media (max-width: 900px) {
+            .feat-grid, .adv-grid { grid-template-columns: 1fr; }
+            .comm-layout { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .main { margin-left: 0; }
+            .hero h1 { font-size: 32px; }
+            .hero-stats { gap: 20px; }
+            .prof-main { flex-direction: column; align-items: flex-start; }
+            .prof-acts { padding-top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== LANDING PAGE ========== -->
+<div class="landing-page" id="landingPage">
+    <nav class="landing-nav">
+        <div class="nav-logo"><div class="logo-icon">🏃</div>接力棒</div>
+        <div class="nav-links">
+            <a href="#features">核心功能</a>
+            <a href="#why">校内优势</a>
+        </div>
+        <div style="display:flex;gap:10px">
+            <button class="btn btn-ghost" onclick="showModal('loginModal')">登录</button>
+            <button class="btn btn-primary btn-sm" onclick="enterApp()">免费注册</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge"><span class="dot"></span>已有 156 所高校、12,000+ 学生正在使用</div>
+            <h1>同校学长学姐<br><span class="hl">帮你接力上岸</span></h1>
+            <p>学长学姐离职时把岗位传给同校学弟学妹，校友内推优先同校，让实习经验在校内接力传承。</p>
+            <div class="school-pick">
+                <label>🏫 选择你的学校：</label>
+                <select class="school-sel" id="landingSchool">
+                    <option>北京大学</option><option>清华大学</option><option>复旦大学</option>
+                    <option>上海交通大学</option><option>浙江大学</option><option>南京大学</option>
+                    <option>中国人民大学</option><option>武汉大学</option>
+                </select>
+            </div>
+            <div class="hero-btns">
+                <button class="btn btn-school btn-lg" onclick="enterApp()">🏫 进入校内社区</button>
+                <button class="btn btn-secondary btn-lg" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">了解更多 →</button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item"><div class="stat-num" id="s1">0</div><div class="stat-lbl">校内继任岗位</div></div>
+                <div class="stat-item"><div class="stat-num" id="s2">0</div><div class="stat-lbl">校友内推机会</div></div>
+                <div class="stat-item"><div class="stat-num" id="s3">0</div><div class="stat-lbl">本校注册用户</div></div>
+                <div class="stat-item"><div class="stat-num" id="s4">0</div><div class="stat-lbl">成功对接</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <div class="section-hd"><h2>四大核心功能</h2><p>围绕校内实习互助，打造同校传承生态</p></div>
+        <div class="feat-grid">
+            <div class="feat-card" onclick="enterApp('successor')"><div class="feat-icon">🔄</div><h3>找继任</h3><p>学长学姐离职时优先把岗位推荐给同校学弟学妹，同校匹配度更高。</p></div>
+            <div class="feat-card" onclick="enterApp('referral')"><div class="feat-icon">🤝</div><h3>找内推</h3><p>校友内推官优先服务本校学生，同校标签增强信任，内推成功率更高。</p></div>
+            <div class="feat-card" onclick="enterApp('community')"><div class="feat-icon">💬</div><h3>实习圈</h3><p>校内专属社区，同校学长学姐的经验分享、公司评价、面经，更有针对性。</p></div>
+            <div class="feat-card" onclick="enterApp('profile')"><div class="feat-icon">👤</div><h3>个人中心</h3><p>简历管理、校内信用积分、推荐记录，构建校内实习互助档案。</p></div>
+        </div>
+    </section>
+
+    <section class="adv-section" id="why">
+        <div class="section-hd"><h2>🏫 为什么校内互助更有效？</h2><p>同校关系天然带来信任</p></div>
+        <div class="adv-grid">
+            <div class="adv-card"><div class="ai">🤝</div><h3>天然信任关系</h3><p>同校学长学姐更愿意帮助学弟学妹，推荐更真诚。</p></div>
+            <div class="adv-card"><div class="ai">🎯</div><h3>精准匹配</h3><p>同校同专业背景相似，匹配成功率提升40%。</p></div>
+            <div class="adv-card"><div class="ai">📚</div><h3>经验更有参考性</h3><p>相似课程背景和校招资源，经验更具针对性。</p></div>
+            <div class="adv-card"><div class="ai">🔗</div><h3>人脉可延续</h3><p>校内互助建立长期校友互助网络。</p></div>
+            <div class="adv-card"><div class="ai">⭐</div><h3>信用可追溯</h3><p>校内信用体系更可靠，虚假信息无所遁形。</p></div>
+            <div class="adv-card"><div class="ai">🚀</div><h3>传承有温度</h3><p>不只是岗位信息，更是学长学姐的关心和指导。</p></div>
+        </div>
+    </section>
+
+    <footer class="footer">© 2024 接力棒 - 高校实习互助平台 | 让实习经验在校内接力传承</footer>
+</div>
+
+<!-- ========== APP ========== -->
+<div class="app" id="app">
+    <aside class="sidebar">
+        <div class="sb-header">
+            <div class="sb-logo"><div class="logo-icon" style="width:28px;height:28px;font-size:14px;border-radius:7px">🏃</div>接力棒</div>
+            <div class="sb-school" onclick="showModal('schoolModal')">
+                <span>🏫</span>
+                <span class="sb-school-name" id="appSchool">北京大学</span>
+                <span class="sb-school-sw">切换 ▾</span>
+            </div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-label">主要功能</div>
+            <div class="sb-item active" data-p="successor" onclick="go('successor')"><span class="icon">🔄</span>找继任<span class="sb-badge">8</span></div>
+            <div class="sb-item" data-p="referral" onclick="go('referral')"><span class="icon">🤝</span>找内推<span class="sb-badge">5</span></div>
+            <div class="sb-item" data-p="community" onclick="go('community')"><span class="icon">💬</span>实习圈</div>
+            <div class="sb-label">个人</div>
+            <div class="sb-item" data-p="profile" onclick="go('profile')"><span class="icon">👤</span>个人中心</div>
+            <div class="sb-item" data-p="messages" onclick="go('messages')"><span class="icon">📩</span>消息<span class="sb-badge">3</span></div>
+        </nav>
+        <div class="sb-footer">
+            <div class="sb-user" onclick="go('profile')">
+                <div class="avatar">陈</div>
+                <div><div class="sb-uname">陈同学</div><div class="sb-uschool">北京大学 · 大三</div></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-title" id="pageTitle">找继任</div>
+            <div class="topbar-right">
+                <div class="search-box"><span>🔍</span><input placeholder="搜索岗位、公司..." onkeypress="if(event.key==='Enter')toast('搜索：'+this.value)"></div>
+                <button class="icon-btn" onclick="toggleNotif()">🔔<span class="badge-dot"></span></button>
+                <div class="avatar" style="width:30px;height:30px;font-size:12px;cursor:pointer" onclick="go('profile')">陈</div>
+            </div>
+        </div>
+
+        <!-- ===== 找继任 ===== -->
+        <div class="page active" id="pg-successor">
+            <div class="page-ct">
+                <div class="sch-banner">
+                    <div class="sch-banner-left"><div class="bi">🏫</div><div><h3 id="bannerName">北京大学 · 校内继任岗位</h3><p>同校学长学姐发布的继任机会，优先推荐给你</p></div></div>
+                    <div class="sch-banner-stats"><div class="sbs"><div class="sbs-n">23</div><div class="sbs-l">校内岗位</div></div><div class="sbs"><div class="sbs-n">156</div><div class="sbs-l">本校用户</div></div><div class="sbs"><div class="sbs-n">89%</div><div class="sbs-l">成功率</div></div></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+                    <div class="scope-toggle">
+                        <button class="scope-btn active" onclick="switchScope(this)">🏫 本校优先</button>
+                        <button class="scope-btn" onclick="switchScope(this)">🌐 全部高校</button>
+                    </div>
+                    <button class="btn btn-primary" onclick="showModal('publishModal')">➕ 发布继任岗位</button>
+                </div>
+                <div class="filters">
+                    <span class="ftag active" onclick="ftoggle(this)">全部</span>
+                    <span class="ftag" onclick="ftoggle(this)">互联网</span>
+                    <span class="ftag" onclick="ftoggle(this)">金融</span>
+                    <span class="ftag" onclick="ftoggle(this)">咨询</span>
+                    <span class="ftag" onclick="ftoggle(this)">传媒</span>
+                    <select class="fsel"><option>同校优先排序</option><option>按匹配度</option><option>按发布时间</option></select>
+                </div>
+                <div class="job-list" id="jobList"></div>
+            </div>
+        </div>
+
+        <!-- ===== 找内推 ===== -->
+        <div class="page" id="pg-referral">
+            <div class="page-ct">
+                <div class="sch-banner" style="background:linear-gradient(135deg,var(--school),#4338CA)">
+                    <div class="sch-banner-left"><div class="bi">🤝</div><div><h3>北京大学 · 校友内推中心</h3><p>本校毕业的学长学姐，优先为你内推</p></div></div>
+                    <div class="sch-banner-stats"><div class="sbs"><div class="sbs-n">18</div><div class="sbs-l">校友内推官</div></div><div class="sbs"><div class="sbs-n">42</div><div class="sbs-l">可内推岗位</div></div></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+                    <div class="scope-toggle"><button class="scope-btn active" onclick="switchScope(this)">🏫 本校校友</button><button class="scope-btn" onclick="switchScope(this)">🌐 全部校友</button></div>
+                    <button class="btn btn-school" onclick="toast('申请成为内推官功能')">🎓 成为内推官</button>
+                </div>
+                <div class="tabs">
+                    <div class="tab active" onclick="stab(this,'refOfficers')">内推官列表</div>
+                    <div class="tab" onclick="stab(this,'refApply')">我的申请</div>
+                </div>
+                <div class="tab-ct active" id="refOfficers"><div class="ref-grid" id="refGrid"></div></div>
+                <div class="tab-ct" id="refApply">
+                    <div class="p-section"><div class="p-section-hd"><h3>我的内推申请</h3></div><div class="p-section-bd">
+                        <div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div style="font-weight:600">字节跳动 - 产品运营实习生</div><div style="font-size:13px;color:var(--gray-400)">内推官：王学长 <span class="ss-badge">🏫 北大校友</span></div></div><span class="tag tag-w">已查看</span></div>
+                        <div class="prog-step done"><div class="prog-dot">✓</div><div><div class="prog-h">已提交申请</div><div class="prog-p">2024-01-10</div></div></div>
+                        <div class="prog-step done"><div class="prog-dot">✓</div><div><div class="prog-h">校友已查看</div><div class="prog-p">2024-01-11</div></div></div>
+                        <div class="prog-step current"><div class="prog-dot">3</div><div><div class="prog-h">等待内推</div><div class="prog-p">处理中...</div></div></div>
+                        <div class="prog-step"><div class="prog-dot">4</div><div><div class="prog-h">已面试</div><div class="prog-p">-</div></div></div>
+                    </div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 实习圈 ===== -->
+        <div class="page" id="pg-community">
+            <div class="page-ct">
+                <div class="sch-banner" style="background:linear-gradient(135deg,#059669,var(--primary))">
+                    <div class="sch-banner-left"><div class="bi">💬</div><div><h3>北京大学 · 实习圈</h3><p>本校同学的实习经验、面经、公司评价</p></div></div>
+                </div>
+                <div class="scope-toggle" style="margin-bottom:16px"><button class="scope-btn active" onclick="switchScope(this)">🏫 校内动态</button><button class="scope-btn" onclick="switchScope(this)">🌐 全站热门</button></div>
+                <div class="tabs" style="margin-bottom:20px">
+                    <div class="tab active">推荐</div>
+                    <div class="tab" onclick="toast('经验分享')">经验分享</div>
+                    <div class="tab" onclick="toast('公司评价')">公司评价</div>
+                    <div class="tab" onclick="toast('面经交流')">面经交流</div>
+                </div>
+                <div class="comm-layout">
+                    <div>
+                        <div class="post-composer"><div class="comp-top"><div class="avatar" style="width:38px;height:38px;font-size:13px">陈</div><div class="comp-input" onclick="showModal('composeModal')">分享你的实习经历给同校小伙伴...</div></div><div class="comp-acts"><div class="comp-act" onclick="showModal('composeModal')">📝 经验</div><div class="comp-act" onclick="showModal('composeModal')">⭐ 评价</div><div class="comp-act" onclick="showModal('composeModal')">📋 面经</div></div></div>
+                        <div id="postList"></div>
+                    </div>
+                    <div>
+                        <div class="widget"><div class="widget-title">🔥 校内热门</div><div id="trendList"></div></div>
+                        <div class="widget"><div class="widget-title">🏆 校内活跃者</div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div class="avatar" style="width:30px;height:30px;font-size:11px;background:linear-gradient(135deg,#F59E0B,#FBBF24)">张</div><div style="flex:1"><div style="font-size:13px;font-weight:600">张同学</div><div style="font-size:11px;color:var(--gray-400)">28篇 <span class="ss-badge">北大</span></div></div><span class="tag tag-w" style="font-size:11px">🥇</span></div>
+                            <div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:30px;height:30px;font-size:11px;background:linear-gradient(135deg,#10B981,#34D399)">刘</div><div style="flex:1"><div style="font-size:13px;font-weight:600">刘同学</div><div style="font-size:11px;color:var(--gray-400)">21篇 <span class="ss-badge">北大</span></div></div><span class="tag tag-s" style="font-size:11px">🥈</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 个人中心 ===== -->
+        <div class="page" id="pg-profile">
+            <div class="page-ct">
+                <div class="prof-header"><div class="prof-cover"></div><div class="prof-main">
+                    <div class="prof-av">陈</div>
+                    <div class="prof-info"><div class="prof-name">陈同学</div><div class="prof-bio">北京大学 · 计算机科学 · 大三</div><div class="prof-tags"><span class="tag tag-sch">🏫 北京大学</span><span class="tag tag-p">产品经理</span><span class="tag tag-p">前端开发</span><span class="verified">✓ 已认证</span></div></div>
+                    <div class="prof-acts"><button class="btn btn-primary btn-sm" onclick="toast('编辑资料')">编辑资料</button><button class="btn btn-secondary btn-sm" onclick="toast('已复制链接')">分享</button></div>
+                </div></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="sc-icon">🏆</div><div class="sc-val">780</div><div class="sc-lbl">校内信用积分</div></div>
+                    <div class="stat-card"><div class="sc-icon">🔄</div><div class="sc-val">5</div><div class="sc-lbl">校内成功推荐</div></div>
+                    <div class="stat-card"><div class="sc-icon">🤝</div><div class="sc-val">3</div><div class="sc-lbl">校友内推申请</div></div>
+                    <div class="stat-card"><div class="sc-icon">📝</div><div class="sc-val">12</div><div class="sc-lbl">校内社区贡献</div></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                    <div class="p-section"><div class="p-section-hd"><h3>📄 简历管理</h3><button class="btn btn-sm btn-outline" onclick="toast('创建新简历')">+ 新建</button></div><div class="p-section-bd">
+                        <div class="resume-card"><div class="res-icon">📄</div><div style="flex:1"><div class="res-name">产品经理方向</div><div class="res-meta">更新于 01-15 · 校内公开</div></div><span class="tag tag-s">公开</span></div>
+                        <div class="resume-card"><div class="res-icon">📄</div><div style="flex:1"><div class="res-name">前端开发方向</div><div class="res-meta">更新于 01-10 · 仅申请可见</div></div><span class="tag tag-w">私密</span></div>
+                    </div></div>
+                    <div class="p-section"><div class="p-section-hd"><h3>⭐ 校内信用积分</h3></div><div class="p-section-bd" style="text-align:center">
+                        <div class="credit-circle"><div class="credit-inner"><div class="credit-num">780</div><div class="credit-lbl">校内信用分</div></div></div>
+                        <div class="credit-level">🌟 优秀 · 校内 Top 15%</div>
+                    </div></div>
+                </div>
+
+                <div class="p-section"><div class="p-section-hd"><h3>📅 校内推荐记录</h3></div><div class="p-section-bd">
+                    <div class="tl-item"><div class="tl-dot" style="background:var(--success)"></div><div><div class="tl-title">成功推荐张同学继任美团产品实习 <span class="ss-badge">🏫 同校</span></div><div class="tl-desc">获得 +30 信用积分</div><div class="tl-time">2024-01-14</div></div></div>
+                    <div class="tl-item"><div class="tl-dot" style="background:var(--school)"></div><div><div class="tl-title">向王学长发起校友内推 <span class="ss-badge">🏫 北大校友</span></div><div class="tl-desc">字节跳动产品运营</div><div class="tl-time">2024-01-10</div></div></div>
+                    <div class="tl-item"><div class="tl-dot" style="background:var(--secondary)"></div><div><div class="tl-title">发布继任岗位：腾讯产品策划</div><div class="tl-desc">6 位同校候选人匹配</div><div class="tl-time">2024-01-08</div></div></div>
+                    <div class="tl-item"><div class="tl-dot"></div><div><div class="tl-title">完成北京大学校园邮箱认证</div><div class="tl-desc">获得 +50 初始积分</div><div class="tl-time">2024-01-01</div></div></div>
+                </div></div>
+            </div>
+        </div>
+
+        <!-- ===== 消息 ===== -->
+        <div class="page" id="pg-messages">
+            <div class="page-ct">
+                <h2 style="font-size:22px;font-weight:800;margin-bottom:20px">消息中心</h2>
+                <div class="p-section"><div class="p-section-bd">
+                    <div class="notif-item unread" style="border-radius:10px;margin-bottom:8px"><div class="notif-icon" style="background:#D1FAE5">🎉</div><div><div class="notif-title">同校张同学接受了你的继任推荐</div><div class="notif-desc">美团产品实习推荐成功 <span class="ss-badge">🏫 同校</span></div><div class="notif-time">10 分钟前</div></div></div>
+                    <div class="notif-item unread" style="border-radius:10px;margin-bottom:8px"><div class="notif-icon" style="background:var(--school-bg)">🤝</div><div><div class="notif-title">北大校友王学长查看了你的内推申请</div><div class="notif-desc">字节跳动产品运营</div><div class="notif-time">2 小时前</div></div></div>
+                    <div class="notif-item" style="border-radius:10px;margin-bottom:8px"><div class="notif-icon" style="background:#FEF3C7">⭐</div><div><div class="notif-title">你的面经获得 50+ 点赞</div><div class="notif-desc">已成为校内本周热门</div><div class="notif-time">1 天前</div></div></div>
+                    <div class="notif-item" style="border-radius:10px;margin-bottom:8px"><div class="notif-icon" style="background:#D1FAE5">🏆</div><div><div class="notif-title">校内信用积分 +30</div><div class="notif-desc">成功推荐继任者奖励</div><div class="notif-time">2 天前</div></div></div>
+                </div></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Login -->
+<div class="modal-bg" id="loginModal">
+    <div class="modal" style="max-width:400px">
+        <div class="modal-hd"><h2>欢迎回来</h2><button class="modal-close" onclick="closeModal('loginModal')">✕</button></div>
+        <div class="modal-bd">
+            <div style="text-align:center;margin-bottom:20px"><div style="font-size:40px">🏃</div><p style="font-size:14px;color:var(--gray-500)">登录接力棒，加入校内互助社区</p></div>
+            <div class="fg"><label class="fl">手机号 / 校园邮箱</label><input class="fi" value="chen@pku.edu.cn"></div>
+            <div class="fg"><label class="fl">密码</label><input class="fi" type="password" value="••••••••"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="enterApp();closeModal('loginModal')">登录</button>
+            <div style="text-align:center;margin-top:14px"><span style="font-size:13px;color:var(--gray-500)">没有账号？</span><a href="#" style="font-size:13px;color:var(--primary);font-weight:600" onclick="enterApp();closeModal('loginModal')">立即注册</a></div>
+        </div>
+    </div>
+</div>
+
+<!-- Publish Job -->
+<div class="modal-bg" id="publishModal">
+    <div class="modal">
+        <div class="modal-hd"><h2>发布继任岗位</h2><button class="modal-close" onclick="closeModal('publishModal')">✕</button></div>
+        <div class="modal-bd">
+            <div class="frow"><div class="fg"><label class="fl">公司名称 <span class="req">*</span></label><input class="fi" value="腾讯科技"></div><div class="fg"><label class="fl">部门 <span class="req">*</span></label><input class="fi" value="PCG-产品部"></div></div>
+            <div class="fg"><label class="fl">岗位名称 <span class="req">*</span></label><input class="fi" value="产品策划实习生"></div>
+            <div class="fg"><label class="fl">岗位职责 <span class="req">*</span></label><textarea class="fta">1. 负责产品需求分析和设计&#10;2. 参与用户调研和竞品分析&#10;3. 协助撰写PRD文档</textarea></div>
+            <div class="frow"><div class="fg"><label class="fl">到岗时间</label><input class="fi" type="date" value="2024-02-15"></div><div class="fg"><label class="fl">工作地点</label><input class="fi" value="深圳南山"></div></div>
+            <div class="fg"><label class="fl">技能标签</label><input class="fi" value="产品设计, 用户研究, Figma"></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" checked style="accent-color:var(--primary)"><label style="font-size:13px;color:var(--gray-600)">优先推荐给同校学弟学妹（同校优先）</label></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" checked style="accent-color:var(--primary)"><label style="font-size:13px;color:var(--gray-600)">我承诺信息真实有效（诚信承诺）</label></div>
+            <div style="margin-top:12px;padding:10px;background:var(--school-bg);border-radius:8px;font-size:13px;color:var(--school)">🏫 开启同校优先后，系统将优先匹配北京大学的候选人，同校匹配度额外加10%权重。</div>
+        </div>
+        <div class="modal-ft"><button class="btn btn-secondary" onclick="closeModal('publishModal')">取消</button><button class="btn btn-primary" onclick="toast('岗位发布成功！正在匹配同校候选人...');closeModal('publishModal')">发布岗位</button></div>
+    </div>
+</div>
+
+<!-- Compose Post -->
+<div class="modal-bg" id="composeModal">
+    <div class="modal">
+        <div class="modal-hd"><h2>发布内容</h2><button class="modal-close" onclick="closeModal('composeModal')">✕</button></div>
+        <div class="modal-bd">
+            <div style="display:flex;gap:10px;margin-bottom:16px">
+                <div style="flex:1;padding:10px;border:2px solid var(--primary);border-radius:10px;text-align:center;cursor:pointer;background:#EEF2FF"><div style="font-size:20px">📝</div><div style="font-size:13px;font-weight:600">经验分享</div></div>
+                <div style="flex:1;padding:10px;border:2px solid var(--gray-200);border-radius:10px;text-align:center;cursor:pointer" onclick="this.style.borderColor='var(--primary)';this.style.background='#EEF2FF'"><div style="font-size:20px">⭐</div><div style="font-size:13px;font-weight:600">公司评价</div></div>
+                <div style="flex:1;padding:10px;border:2px solid var(--gray-200);border-radius:10px;text-align:center;cursor:pointer" onclick="this.style.borderColor='var(--primary)';this.style.background='#EEF2FF'"><div style="font-size:20px">📋</div><div style="font-size:13px;font-weight:600">面经</div></div>
+            </div>
+            <div class="fg"><label class="fl">标题 <span class="req">*</span></label><input class="fi" placeholder="请输入标题"></div>
+            <div class="fg"><label class="fl">内容 <span class="req">*</span></label><textarea class="fta" rows="6" placeholder="分享你的实习经历..."></textarea></div>
+            <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" checked style="accent-color:var(--school)"><label style="font-size:13px;color:var(--school);font-weight:600">🏫 仅对本校同学可见</label></div>
+        </div>
+        <div class="modal-ft"><button class="btn btn-secondary" onclick="closeModal('composeModal')">取消</button><button class="btn btn-primary" onclick="toast('发布成功！已推送给校内同学');closeModal('composeModal')">发布</button></div>
+    </div>
+</div>
+
+<!-- Match Modal -->
+<div class="modal-bg" id="matchModal">
+    <div class="modal" style="max-width:680px">
+        <div class="modal-hd"><h2>匹配候选人（同校优先）</h2><button class="modal-close" onclick="closeModal('matchModal')">✕</button></div>
+        <div class="modal-bd">
+            <div style="padding:12px;background:var(--school-bg);border-radius:10px;margin-bottom:16px;font-size:13px;color:var(--school)">🏫 系统已优先匹配北京大学的候选人，同校匹配度额外加10%权重</div>
+            <div class="match-item same-school-match">
+                <div class="avatar" style="background:linear-gradient(135deg,#10B981,#34D399)">李</div>
+                <div class="match-info"><div class="match-name">李同学 <span class="ss-badge">🏫 同校</span> <span class="verified">✓</span></div><div class="match-desc">北京大学 · 信息管理 · 大二</div><div class="prog-bar" style="width:180px"><div class="prog-fill" style="width:95%"></div></div></div>
+                <div style="text-align:right"><div class="match-score">95<small>%</small></div><button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="toast('已推荐给李同学！')">推荐</button></div>
+            </div>
+            <div class="match-item same-school-match">
+                <div class="avatar" style="background:linear-gradient(135deg,#F59E0B,#FBBF24)">王</div>
+                <div class="match-info"><div class="match-name">王同学 <span class="ss-badge">🏫 同校</span></div><div class="match-desc">北京大学 · 计算机 · 大二</div><div class="prog-bar" style="width:180px"><div class="prog-fill" style="width:88%"></div></div></div>
+                <div style="text-align:right"><div class="match-score">88<small>%</small></div><button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="toast('已推荐给王同学！')">推荐</button></div>
+            </div>
+            <div class="match-item">
+                <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#A78BFA)">赵</div>
+                <div class="match-info"><div class="match-name">赵同学</div><div class="match-desc">清华大学 · 新闻传播 · 大三</div><div class="prog-bar" style="width:180px"><div class="prog-fill" style="width:72%"></div></div></div>
+                <div style="text-align:right"><div class="match-score" style="color:var(--gray-400)">72<small>%</small></div><button class="btn btn-outline btn-sm" style="margin-top:6px" onclick="toast('已推荐给赵同学！')">推荐</button></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Referral Apply Modal -->
+<div class="modal-bg" id="refApplyModal">
+    <div class="modal">
+        <div class="modal-hd"><h2>发起内推申请</h2><button class="modal-close" onclick="closeModal('refApplyModal')">✕</button></div>
+        <div class="modal-bd">
+            <div style="padding:14px;background:var(--school-bg);border-radius:10px;margin-bottom:16px" id="refApplyInfo">
+                <div style="font-size:14px;font-weight:600;color:var(--school)">内推官信息</div>
+            </div>
+            <div class="fg"><label class="fl">选择简历 <span class="req">*</span></label><select class="fse" style="width:100%;padding:10px;border:1px solid var(--gray-300);border-radius:8px"><option>产品经理方向简历</option><option>前端开发方向简历</option></select></div>
+            <div class="fg"><label class="fl">申请理由 <span class="req">*</span></label><textarea class="fta" placeholder="说明你为什么适合这个岗位...">学长/学姐您好！我是北京大学计算机系大三学生，对该方向非常感兴趣。希望能获得您的内推机会，非常感谢！</textarea></div>
+        </div>
+        <div class="modal-ft"><button class="btn btn-secondary" onclick="closeModal('refApplyModal')">取消</button><button class="btn btn-school" onclick="toast('内推申请已提交！校友将优先处理同校申请');closeModal('refApplyModal')">提交申请</button></div>
+    </div>
+</div>
+
+<!-- School Switch -->
+<div class="modal-bg" id="schoolModal">
+    <div class="modal" style="max-width:440px">
+        <div class="modal-hd"><h2>🏫 切换学校</h2><button class="modal-close" onclick="closeModal('schoolModal')">✕</button></div>
+        <div class="modal-bd">
+            <div id="schoolList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Panel -->
+<div class="notif-panel" id="notifPanel">
+    <div class="notif-hd"><h3>🔔 通知</h3><button class="modal-close" onclick="toggleNotif()">✕</button></div>
+    <div class="notif-list">
+        <div class="notif-item unread"><div class="notif-icon" style="background:#D1FAE5">🎉</div><div><div class="notif-title">同校张同学接受了你的推荐</div><div class="notif-desc">美团产品实习推荐成功</div><div class="notif-time">10分钟前</div></div></div>
+        <div class="notif-item unread"><div class="notif-icon" style="background:var(--school-bg)">🤝</div><div><div class="notif-title">北大校友王学长查看了内推申请</div><div class="notif-desc">字节跳动产品运营</div><div class="notif-time">2小时前</div></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#FEF3C7">⭐</div><div><div class="notif-title">帖子被收录到校内精选</div><div class="notif-desc">+15 信用积分</div><div class="notif-time">5小时前</div></div></div>
+    </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+// ===== DATA =====
+const currentSchool = { name: '北京大学', short: '北大' };
+const schools = ['北京大学','清华大学','复旦大学','上海交通大学','浙江大学','南京大学','中国人民大学','武汉大学'];
+
+const jobs = [
+    { title:'产品策划实习生', company:'腾讯科技', dept:'PCG-产品部', logo:'🟦', tags:['产品设计','Figma'], city:'深圳', duration:'4个月', match:95, school:'北京大学', publisher:'陈同学', credit:780, time:'2小时前', salary:'200/天', same:true },
+    { title:'前端开发实习生', company:'美团', dept:'到店-前端团队', logo:'🟡', tags:['React','TypeScript'], city:'北京', duration:'4个月', match:90, school:'北京大学', publisher:'周同学', credit:810, time:'3小时前', salary:'280/天', same:true },
+    { title:'数据分析实习生', company:'字节跳动', dept:'商业化-数据部', logo:'⬛', tags:['Python','SQL'], city:'北京', duration:'3个月', match:85, school:'北京大学', publisher:'张同学', credit:920, time:'5小时前', salary:'250/天', same:true },
+    { title:'投行部实习生', company:'中金公司', dept:'投资银行部', logo:'🟨', tags:['财务分析','Excel'], city:'北京', duration:'6个月', match:78, school:'北京大学', publisher:'刘学姐', credit:850, time:'1天前', salary:'300/天', same:true },
+    { title:'咨询顾问实习生', company:'麦肯锡', dept:'大中华区', logo:'🔵', tags:['商业分析','PPT'], city:'上海', duration:'3个月', match:68, school:'清华大学', publisher:'赵学长', credit:790, time:'1天前', salary:'350/天', same:false },
+    { title:'新媒体运营实习生', company:'网易', dept:'传媒事业部', logo:'🟥', tags:['内容运营','短视频'], city:'杭州', duration:'4个月', match:62, school:'浙江大学', publisher:'孙同学', credit:720, time:'2天前', salary:'180/天', same:false },
+];
+
+const referrers = [
+    { name:'王学长', school:'北京大学', company:'字节跳动', dept:'产品部', pos:'产品经理', bg:'linear-gradient(135deg,#EF4444,#F87171)', credit:920, success:15, slots:7, positions:['产品运营实习生','用户研究实习生'], same:true },
+    { name:'刘学姐', school:'北京大学', company:'高盛', dept:'投行部', pos:'分析师', bg:'linear-gradient(135deg,#10B981,#34D399)', credit:870, success:8, slots:8, positions:['投行分析师实习生'], same:true },
+    { name:'张学长', school:'北京大学', company:'腾讯', dept:'技术工程部', pos:'前端工程师', bg:'linear-gradient(135deg,#8B5CF6,#A78BFA)', credit:880, success:12, slots:5, positions:['前端开发实习生'], same:true },
+    { name:'李学姐', school:'清华大学', company:'阿里巴巴', dept:'淘天集团', pos:'算法工程师', bg:'linear-gradient(135deg,#F59E0B,#FBBF24)', credit:950, success:20, slots:3, positions:['算法实习生','数据分析实习生'], same:false },
+    { name:'孙学长', school:'复旦大学', company:'美团', dept:'到店事业群', pos:'后端工程师', bg:'linear-gradient(135deg,#EC4899,#F472B6)', credit:830, success:10, slots:6, positions:['后端开发实习生'], same:false },
+];
+
+const posts = [
+    { author:'张同学', school:'北京大学 · 大四', bg:'linear-gradient(135deg,#F59E0B,#FBBF24)', cat:'经验分享', catCls:'tag-p', title:'字节跳动产品岗3个月复盘', content:'分享在字节产品部实习3个月的经历。从需求评审旁听到独立负责功能模块，最重要的三点：多问多记、主动争取、做好复盘...', likes:128, comments:32, time:'3小时前', img:true, same:true },
+    { author:'刘同学', school:'北京大学 · 大三', bg:'linear-gradient(135deg,#10B981,#34D399)', cat:'公司评价', catCls:'tag-s', title:'美团到店事业群实习真实体验', content:'薪资200/天+免费午晚餐。团队年轻nice，导师负责每周1v1。偶尔加班但不严重，转正概率较高。推荐指数⭐⭐⭐⭐⭐', likes:89, comments:24, time:'6小时前', img:false, same:true },
+    { author:'赵同学', school:'北京大学 · 大四', bg:'linear-gradient(135deg,#EF4444,#F87171)', cat:'面经', catCls:'tag-w', title:'腾讯产品经理实习面试全流程（已OC）', content:'三轮面试：一面电话自我介绍+实习深挖；二面视频行为面+产品分析；三面总监职业规划+开放题。建议提前研究腾讯产品线...', likes:215, comments:67, time:'1天前', img:false, same:true },
+    { author:'孙同学', school:'浙江大学 · 大三', bg:'linear-gradient(135deg,#8B5CF6,#A78BFA)', cat:'经验分享', catCls:'tag-p', title:'实习入职第一天必看指南', content:'总结入职第一天注意事项：准备材料、主动自我介绍、了解工作流程、确认实习目标、记录问题统一请教...', likes:176, comments:43, time:'2天前', img:true, same:false },
+];
+
+const trends = [
+    { title:'北大学子2024春招实习汇总', views:'2.3k' },
+    { title:'互联网大厂实习薪资对比', views:'1.8k' },
+    { title:'北大CS同学实习去向统计', views:'1.5k' },
+    { title:'字节vs腾讯实习体验对比', views:'1.2k' },
+    { title:'金融行业面试常见问题', views:'980' },
+];
+
+// ===== RENDER =====
+function renderJobs() {
+    document.getElementById('jobList').innerHTML = jobs.map(j => `
+        <div class="job-card ${j.same?'same-school':''}" onclick="showModal('matchModal')">
+            <div class="jc-top">
+                <div class="jc-title">${j.title} ${j.same?'<span class="ss-badge">🏫 同校</span>':''}</div>
+                <div class="jc-match">${j.same?'同校加权 ':''}${j.match}%</div>
+            </div>
+            <div class="jc-company"><div class="jc-logo">${j.logo}</div><div><div class="jc-cname">${j.company}</div><div class="jc-cdept">${j.dept}</div></div></div>
+            <div class="jc-tags">${j.tags.map(t=>`<span class="tag">${t}</span>`).join('')} ${j.same?'<span class="tag tag-sch">🏫 '+j.school+'</span>':''}</div>
+            <div class="jc-meta"><span>📍 ${j.city}</span><span>⏱️ ${j.duration}</span><span>💰 ${j.salary}</span></div>
+            <div class="jc-footer">
+                <div class="pub"><div class="pub-av" style="background:${j.same?'linear-gradient(135deg,var(--school),var(--school-light))':'linear-gradient(135deg,var(--gray-400),var(--gray-500))'}">${j.publisher[0]}</div><div><div class="pub-name">${j.publisher} · ${j.school} <span class="verified">✓</span></div><div class="pub-sub">信用 ${j.credit} · ${j.time}</div></div></div>
+                <div style="display:flex;gap:6px">
+                    <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();showModal('matchModal')">查看匹配</button>
+                    <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();toast('已发送申请！')">申请</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderRefs() {
+    document.getElementById('refGrid').innerHTML = referrers.map(r => `
+        <div class="ref-card ${r.same?'same-school':''}">
+            <div class="ref-top">
+                <div class="ref-av" style="background:${r.bg}">${r.name[0]}</div>
+                <div><div class="ref-name">${r.name} ${r.same?'<span class="ss-badge">🏫 同校</span>':''} <span class="verified">✓</span></div><div class="ref-label">${r.school} → ${r.company} · ${r.pos}</div></div>
+            </div>
+            <div class="ref-stats">
+                <div class="ref-stat"><div class="ref-stat-n">${r.credit}</div><div class="ref-stat-l">信用分</div></div>
+                <div class="ref-stat"><div class="ref-stat-n">${r.success}</div><div class="ref-stat-l">成功内推</div></div>
+                <div class="ref-stat"><div class="ref-stat-n">${r.slots}</div><div class="ref-stat-l">本月剩余</div></div>
+            </div>
+            <div class="ref-pos">${r.positions.map(p=>`<div class="ref-pos-item"><span style="font-weight:600;color:var(--gray-700)">${p}</span><span style="color:var(--gray-400)">申请</span></div>`).join('')}</div>
+            <button class="btn ${r.same?'btn-school':'btn-primary'}" style="width:100%" onclick="applyRef('${r.name}','${r.school}','${r.company}','${r.positions[0]}',${r.same})">
+                ${r.same?'🏫 同校内推申请':'发起内推申请'}
+            </button>
+        </div>
+    `).join('');
+}
+
+function renderPosts() {
+    document.getElementById('postList').innerHTML = posts.map((p,i) => `
+        <div class="post-card ${p.same?'same-school':''}">
+            <div class="pc-head">
+                <div class="pc-author"><div class="pc-av" style="background:${p.bg}">${p.author[0]}</div><div><div class="pc-aname">${p.author} ${p.same?'<span class="ss-badge">🏫 同校</span>':''}</div><div class="pc-ameta">${p.school} · ${p.time}</div></div></div>
+                <span class="tag ${p.catCls}">${p.cat}</span>
+            </div>
+            <div class="pc-body"><h3>${p.title}</h3><p>${p.content}</p>${p.img?'<div class="pc-img">🖼️</div>':''}</div>
+            <div class="pc-acts">
+                <div class="pc-act" onclick="toggleLike(this,${i})">❤️ <span>${p.likes}</span></div>
+                <div class="pc-act" onclick="toast('评论功能')">💬 ${p.comments}</div>
+                <div class="pc-act" onclick="toast('已收藏！')">⭐ 收藏</div>
+                <div class="pc-act" onclick="toast('已复制链接')">🔗 分享</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderTrends() {
+    document.getElementById('trendList').innerHTML = trends.map((t,i) => `
+        <div class="trend-item" onclick="toast('查看：${t.title}')"><div class="trend-rank">${i+1}</div><div><div class="trend-title">${t.title}</div><div class="trend-meta">${t.views} 浏览</div></div></div>
+    `).join('');
+}
+
+function renderSchoolList() {
+    document.getElementById('schoolList').innerHTML = schools.map(s => `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid ${s===currentSchool.name?'var(--school)':'var(--gray-200)'};border-radius:10px;margin-bottom:8px;cursor:pointer;background:${s===currentSchool.name?'var(--school-bg)':'white'}" onclick="switchSchool('${s}')">
+            <span style="font-size:24px">🏫</span>
+            <div style="flex:1"><div style="font-size:14px;font-weight:600">${s}</div></div>
+            ${s===currentSchool.name?'<span style="color:var(--school);font-size:16px">✓</span>':''}
+        </div>
+    `).join('');
+}
+
+// ===== INTERACTIONS =====
+function enterApp(page) {
+    currentSchool.name = document.getElementById('landingSchool')?.value || '北京大学';
+    document.getElementById('landingPage').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    document.getElementById('appSchool').textContent = currentSchool.name;
+    document.getElementById('bannerName').textContent = currentSchool.name + ' · 校内继任岗位';
+    renderJobs(); renderRefs(); renderPosts(); renderTrends(); renderSchoolList();
+    if (page) go(page);
+}
+
+function go(page) {
+    document.querySelectorAll('.sb-item').forEach(i => i.classList.toggle('active', i.dataset.p === page));
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'pg-' + page));
+    const titles = { successor:'找继任', referral:'找内推', community:'实习圈', profile:'个人中心', messages:'消息中心' };
+    document.getElementById('pageTitle').textContent = titles[page] || '接力棒';
+}
+
+function switchScope(el) {
+    el.parentElement.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    toast(el.textContent.includes('本校') ? '已切换到校内视图' : '已切换到全站视图');
+}
+
+function ftoggle(el) {
+    el.parentElement.querySelectorAll('.ftag').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function stab(el, tabId) {
+    el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.tab-ct').forEach(c => c.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+}
+
+function applyRef(name, school, company, position, same) {
+    document.getElementById('refApplyInfo').innerHTML = `
+        <div style="font-size:14px;font-weight:600;color:var(--school)">内推官：${name} ${same?'<span class="ss-badge">🏫 同校</span>':''}</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:4px">${school} → ${company} · ${position}</div>
+        ${same?'<div style="font-size:12px;color:var(--school);margin-top:6px">✨ 同校校友，内推申请将被优先处理</div>':''}
+    `;
+    showModal('refApplyModal');
+}
+
+function toggleLike(el, idx) {
+    el.classList.toggle('liked');
+    const span = el.querySelector('span');
+    const n = parseInt(span.textContent);
+    span.textContent = el.classList.contains('liked') ? n + 1 : n - 1;
+}
+
+function switchSchool(name) {
+    currentSchool.name = name;
+    document.getElementById('appSchool').textContent = name;
+    document.getElementById('bannerName').textContent = name + ' · 校内继任岗位';
+    renderSchoolList();
+    closeModal('schoolModal');
+    toast('已切换到 ' + name);
+}
+
+function toggleNotif() { document.getElementById('notifPanel').classList.toggle('open'); }
+
+function showModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = ''; }
+
+function toast(msg) {
+    const box = document.getElementById('toastBox');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '✅ ' + msg;
+    box.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-bg').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) { bg.classList.remove('active'); document.body.style.overflow = ''; } });
+});
+
+// Close notif on outside click
+document.addEventListener('click', e => {
+    const p = document.getElementById('notifPanel');
+    if (p.classList.contains('open') && !p.contains(e.target) && !e.target.closest('.icon-btn')) p.classList.remove('open');
+});
+
+// Animate landing stats
+function animateNums() {
+    const targets = { s1: 320, s2: 180, s3: 1200, s4: 890 };
+    Object.entries(targets).forEach(([id, target]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let cur = 0;
+        const inc = target / 50;
+        const timer = setInterval(() => {
+            cur += inc;
+            if (cur >= target) { cur = target; clearInterval(timer); }
+            el.textContent = Math.floor(cur) + '+';
+        }, 20);
+    });
+}
+animateNums();
+</script>
+
+</body>
+</html>
